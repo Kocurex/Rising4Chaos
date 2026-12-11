@@ -7,7 +7,7 @@ export async function onRequest({request:req,env}){
  try{
  const reader=req.body.getReader();let size=0;const chunks=[];while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>4096){await reader.cancel();return reply(413);}chunks.push(value);}const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length;}
  const d=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));if(!d||typeof d.nick!=='string'||typeof d.comment!=='string'||d.website!==''||typeof d.token!=='string'||d.token.length>2048)return reply(400);
- const nick=d.nick.trim(),comment=d.comment.trim();if(!/^[a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ]{2,20}$/.test(nick)||!/^[a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ .,!?-]{1,200}$/.test(comment))return reply(400);
+ const nick=d.nick.trim(),comment=d.comment.trim();if(!/^[a-zA-Z0-9ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]{2,20}$/.test(nick)||!/^[a-zA-Z0-9ąćęłńóśźżĄĆĘŁŃÓŚŹŻ .,!?-]{1,200}$/.test(comment))return reply(400);
  const ip=req.headers.get('CF-Connecting-IP');if(!ip)return reply(403);
  const verify=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:new URLSearchParams({secret:env.TURNSTILE_SECRET,response:d.token,remoteip:ip})});const v=await verify.json();if(!v.success||v.hostname!==new URL('https://rising4chaos.pages.dev').hostname||v.action!=='survey')return reply(403);
  const day=new Date().toISOString().slice(0,10);const month=day.slice(0,7);const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(env.RATE_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign']);const digest=await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(month+'|'+ip));const tag=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');
