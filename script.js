@@ -1,0 +1,26 @@
+'use strict';
+const news = `<div class="news"><time>11.12.2026</time><a href="#welcome">Rising4Chaos – witamy na stronie projektu!</a></div><div class="news"><time>11.12.2026</time><a href="#development">Prace nad serwerem v1534</a></div>`;
+const pages = {
+ home: ['Latest News', news+'<img class="war" src="assets/war.webp" alt="A Legendary War — El Morad vs Karus"><p>Powrót do klasycznego Knight Online. Projekt prywatnego serwera dla znajomych.</p>'],
+ news: ['News',news],
+ welcome: ['Witaj w Rising4Chaos!', '<p>Tworzymy prywatny serwer inspirowany klasycznym Knight Online. Strona jest pierwszą wersją projektu.</p><a href="#news">« Powrót do aktualności</a>'],
+ development: ['Prace nad serwerem', '<p>Trwają przygotowania do uruchomienia wersji 1534. Termin startu nie został jeszcze ustalony.</p><a href="#news">« Powrót do aktualności</a>'],
+ register: ['Register','<p>Rejestracja zostanie udostępniona po przygotowaniu bezpiecznego systemu kont.</p><p>Obecnie strona nie zbiera loginów ani haseł.</p>'],
+ download: ['Download','<p>Klient gry nie jest jeszcze dostępny do pobrania.</p>'],
+ info: ['Server Info','<table><tr><th>Projekt</th><td>Rising4Chaos</td></tr><tr><th>Wersja docelowa</th><td>1534</td></tr><tr><th>Status</th><td>W przygotowaniu</td></tr><tr><th>EXP / Drop</th><td>Do ustalenia</td></tr></table>'],
+ rankings: ['Rankings','<p>Rankingi postaci i klanów pojawią się po uruchomieniu serwera.</p><table><tr><th>Rank</th><th>Character</th><th>NP</th></tr><tr><td colspan="3">Brak danych</td></tr></table>'],
+ survey: ['Ankieta graczy', `<p>Planujesz zagrać? Podaj nick i napisz, czego oczekujesz od serwera.</p><form id="survey"><label for="nick">Nick (2–20 liter)</label><input id="nick" name="nick" required minlength="2" maxlength="20" autocomplete="off"><label for="comment">Twoje oczekiwania</label><textarea id="comment" name="comment" required maxlength="200" rows="5"></textarea><small id="count">0 / 200 znaków</small><div class="trap" aria-hidden="true"><label>Strona internetowa<input name="website" tabindex="-1" autocomplete="off"></label></div><p><small>Nie podawaj danych osobowych ani haseł. Nick i komentarz będą dostępne tylko administracji. Ochrona antybotowa może przetwarzać dane techniczne.</small></p><div id="challenge"></div><button type="submit" disabled>Wyślij propozycję</button><p id="survey-status" role="status"></p></form>`],
+ community: ['Community','<p>Informacje o społeczności i link do Discorda pojawią się później.</p>'],
+ support: ['Support','<p>Kontakt z administracją zostanie dodany przed startem serwera.</p>']
+};
+function render(){const key=location.hash.slice(1)||'home';const page=Object.hasOwn(pages,key)?pages[key]:pages.home;document.getElementById('content').innerHTML='<h1>'+page[0]+'</h1>'+page[1];document.querySelectorAll('nav a').forEach(a=>{const active=a.hash==='#'+key||(!location.hash&&a.hash==='#home');a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});document.title=page[0]+' | Rising4Chaos';if(key==='survey')initSurvey();}window.addEventListener('hashchange',render);render();
+
+function initSurvey(){
+ const form=document.querySelector('#survey'), msg=document.querySelector('#survey-status'), btn=form.querySelector('button'), comment=form.elements.comment;
+ comment.addEventListener('input',()=>document.querySelector('#count').textContent=comment.value.length+' / 200 znaków');
+ const cfg=window.SURVEY_CONFIG||{};let widget,token='';
+ if(!cfg.endpoint||!cfg.siteKey||location.protocol==='file:'){msg.textContent='Tryb podglądu — zapisy zostaną włączone po konfiguracji hostingu.';return;}
+ const mount=()=>{if(!form.isConnected)return;widget=window.turnstile.render(form.querySelector('#challenge'),{sitekey:cfg.siteKey,action:'survey',callback:t=>{token=t;btn.disabled=false;},'expired-callback':()=>{token='';btn.disabled=true;},'error-callback':()=>{token='';btn.disabled=true;msg.textContent='Weryfikacja niedostępna. Odśwież stronę.';}});};
+ if(window.turnstile)mount();else{const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.onload=mount;script.onerror=()=>msg.textContent='Nie udało się załadować ochrony antybotowej.';document.head.append(script);}
+ form.addEventListener('submit',async e=>{e.preventDefault();const nick=form.elements.nick.value.trim(),text=comment.value.trim();if(!/^[a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ]{2,20}$/.test(nick)||!/^[a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ .,!?-]{1,200}$/.test(text)){msg.textContent='Użyj liter polskiego alfabetu. W komentarzu możesz użyć spacji i podstawowej interpunkcji.';return;}if(!token)return;btn.disabled=true;try{const r=await fetch(cfg.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nick,comment:text,website:form.elements.website.value,token})});if(r.ok){form.reset();document.querySelector('#count').textContent='0 / 200 znaków';msg.textContent='Dziękujemy za propozycję!';}else msg.textContent=r.status===429?'Limit zgłoszeń. Spróbuj później.':'Nie zapisano zgłoszenia. Spróbuj ponownie.';}catch{msg.textContent='Brak połączenia. Spróbuj ponownie.';}finally{token='';if(form.isConnected)window.turnstile.reset(widget);}});
+}
