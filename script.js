@@ -1,7 +1,7 @@
 'use strict';
 const news = `<div class="news"><time>11.12.2026</time><a href="#welcome">Rising4Chaos – witamy na stronie projektu!</a></div><div class="news"><time>11.12.2026</time><a href="#development">Prace nad serwerem v1534</a></div>`;
 const pages = {
- home: ['Latest News', news+'<img class="war" src="assets/war.webp" alt="A Legendary War — El Morad vs Karus"><p>Powrót do klasycznego Knight Online. Projekt prywatnego serwera dla znajomych.</p>'],
+ home: ['Latest News', news+'<img class="war" src="assets/war.webp" alt="A Legendary War — El Morad vs Karus">'],
  news: ['News',news],
  welcome: ['Witaj w Rising4Chaos!', '<p>Tworzymy prywatny serwer inspirowany klasycznym Knight Online, którego celem jest przywrócenie klimatu dawnych lat gry.</p><p>W przyszłości postaramy się wzbogacić świat gry o unikalne bronie oraz zbroje znane z Knight Online Japan (JAPKO), zachowując jednocześnie klasyczny charakter rozgrywki.</p><p>Jesteśmy również otwarci na Wasze pomysły i propozycje. Chcemy tworzyć serwer wspólnie ze społecznością, dlatego zachęcamy Was do podzielenia się swoimi oczekiwaniami w ankiecie dla graczy.</p><p><a href="#survey" style="display:block;text-align:center;padding:12px;background:#492718;color:#ffe7b5;border:2px solid #b28a40;font-weight:bold">⚔ Przejdź do ankiety graczy</a></p><p><strong>Razem przywróćmy ducha starego Knight Online!</strong></p><p><em>Administracja Rising4Chaos</em></p><a href="#news">« Powrót do aktualności</a>'],
  development: ['Prace nad serwerem', '<p>Trwają przygotowania do uruchomienia wersji 1534. Termin startu nie został jeszcze ustalony.</p><a href="#news">« Powrót do aktualności</a>'],
