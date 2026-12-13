@@ -9,6 +9,10 @@ async function initDropList(){
  const norm=s=>String(s).toLowerCase().trim(); const pct=n=>n===0?'0%':n<0.000001?n.toExponential(3)+'%':Number(n.toPrecision(6))+'%';
  let index, catalog, reverse, current, generation=0, filterGeneration=0, rows=[], limit=100, itemQuery='';
  try{index=await dropFetch('index');}catch(e){selected.textContent='Nie udało się wczytać danych. Odśwież stronę.';return;}
+ const knownZones=new Set(index.zones.map(z=>z.zoneId));
+ index.monsters=index.monsters.map(m=>({...m,spawns:m.spawns.filter(s=>knownZones.has(s.zoneId))})).filter(m=>m.spawns.length);
+ const usedZones=new Set(index.monsters.flatMap(m=>m.spawns.map(s=>s.zoneId)));
+ index.zones=index.zones.filter(z=>usedZones.has(z.zoneId));
  const zones=new Map(index.zones.map(z=>[z.zoneId,z.name]));const zoneName=id=>zones.get(id)||'Zone '+id;const names=m=>[...new Set(m.spawns.map(s=>zoneName(s.zoneId)))].join(', ')||'Brak lokalizacji';
  for(const z of index.zones){const o=el('option',z.name);o.value=z.zoneId;$('#drop-zone').append(o);}
  function icon(path,cls){const a=el('span',path?null:'?',cls);if(path){const img=el('img');img.src=path;img.alt='';img.loading='lazy';img.onerror=()=>{a.textContent='?';};a.append(img);}return a;}
