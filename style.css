@@ -22,3 +22,7 @@ aside .survey-link a{background:linear-gradient(#572719,#29170e);color:#fff2d6;f
     footer { padding: 10px; }
     .privacy-link { padding-bottom: 6px; }
 }
+
+/* v1886 Drop List */
+#drop-mode,#drop-zone,#drop-item-filter,#drop-more{width:100%;margin:6px 0;padding:8px;background:#100d08;color:#f5dfac;border:1px solid #806538;border-radius:4px;font:inherit;font-size:13px}
+.drop-monster-name{display:flex;align-items:center;gap:6px}.drop-thumb,.drop-portrait{display:inline-grid;place-items:center;background:#080705;border:1px solid #806538;flex-shrink:0;width:36px;height:36px}.drop-portrait{width:96px;height:96px}.drop-thumb img,.drop-portrait img{width:100%;height:100%;object-fit:contain}#drop-details{margin-bottom:10px}#drop-details details{font-size:12px;margin-top:8px}#drop-details summary{cursor:pointer}#drop-details details p{margin:4px 0}.drop-rate{position:absolute;bottom:0;left:0;right:0;background:#080705dd;font-size:9px;overflow:hidden;text-align:center}.drop-item{cursor:pointer}.drop-tip{z-index:30;max-height:300px;overflow:auto;pointer-events:auto}.drop-item:focus-within .drop-tip{display:block}#drop-items{grid-template-columns:repeat(auto-fill,minmax(60px,1fr))}#drop-more[hidden]{display:none}
